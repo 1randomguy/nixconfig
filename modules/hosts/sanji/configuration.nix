@@ -35,6 +35,12 @@
         # self.nixosModules.local-llm
       ];
 
+      programs.niri.package = lib.mkForce self.packages.${pkgs.stdenv.hostPlatform.system}.niri-hdr;
+
+      services.udev.extraRules = ''
+        SUBSYSTEM=="usb", ATTRS{idVendor}=="04cb", MODE="0666"
+      '';
+
       games.bottles.enable = true;
       games.steam.enable = true;
 
