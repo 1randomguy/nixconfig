@@ -44,19 +44,10 @@
             source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh
             source ${pkgs.zsh-syntax-highlighting}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
-            autoload -Uz compinit && compinit -d "$ZSH_COMPDUMP"
-
             # --- Oh My Zsh Setup ---
-            # To simulate HM's oh-my-zsh module without HM, source the main file 
-            # and explicitly load the requested plugins from the store package
+            # Let Oh My Zsh initialize completions and load the requested plugins.
             export ZSH="${pkgs.oh-my-zsh}/share/oh-my-zsh"
             plugins=(git sudo colored-man-pages extract tmux)
-            for plugin in $plugins; do
-              if [ -f "$ZSH/plugins/$plugin/$plugin.plugin.zsh" ]; then
-                source "$ZSH/plugins/$plugin/$plugin.plugin.zsh"
-              fi
-            done
-
             source "$ZSH/oh-my-zsh.sh"
 
             source ${pkgs.zsh-you-should-use}/share/zsh/plugins/you-should-use/you-should-use.plugin.zsh
