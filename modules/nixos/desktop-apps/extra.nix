@@ -3,6 +3,15 @@
   flake.nixosModules.extra-apps =
     {pkgs, ...}:
     let
+      signal = pkgs.symlinkJoin {
+        name = "signal-desktop-with-password-store";
+        paths = [ (pkgs.signal-desktop.override { withAppleEmojis = true; }) ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/signal-desktop --add-flags --password-store=gnome-libsecret
+        '';
+        inherit (pkgs.signal-desktop) meta;
+      };
       lyrics-to-lrc = pkgs.writeShellApplication {
         name = "lyrics-to-lrc";
         runtimeInputs = [ (pkgs.python3.withPackages (ps: [ ps.mutagen ])) ];
@@ -28,10 +37,7 @@
         inputs.gd-tools.packages.${stdenv.hostPlatform.system}.default
         antimicrox
         # social
-        (signal-desktop.override {
-          commandLineArgs = "--password-store=gnome-libsecret";
-          withAppleEmojis = true;
-        })
+        signal
         cinny-desktop
         # music
         spek
