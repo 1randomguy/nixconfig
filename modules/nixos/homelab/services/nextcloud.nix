@@ -1,6 +1,6 @@
 {
   flake.nixosModules.nextcloud =
-    { pkgs, config, ... }:
+    { pkgs, config, lib, ... }:
     let
       hl = config.homelab;
     in
@@ -27,16 +27,6 @@
         "/var/lib/nextcloud"
       ];
 
-      # Set up secrets. This is a sops-nix file checked in at the same folder as
-      # this file.
-      age.secrets = {
-        nextcloud_admin_password = {
-          file = ../../../../secrets/nextcloud_admin_password.age;
-          owner = "nextcloud";
-          group = "nextcloud";
-        };
-      };
-
       # Set up Nextcloud.
       services.nextcloud = {
         enable = true;
@@ -58,9 +48,10 @@
 
         config = {
           dbtype = "pgsql";
-
-          adminuser = "admin";
-          adminpassFile = config.age.secrets.nextcloud_admin_password.path;
+        } // lib.optionalAttrs (lib.versionOlder lib.trivial.release "26.11") {
+          # 26.05 requires both nulls to skip initial admin creation.
+          adminuser = null;
+          adminpassFile = null;
         };
 
         settings = {

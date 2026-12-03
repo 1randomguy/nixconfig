@@ -40,6 +40,7 @@
           PAPERLESS_SOCIAL_AUTO_SIGNUP = true;
           PAPERLESS_REDIRECT_LOGIN_TO_SSO = true;
           PAPERLESS_CONSUMER_RECURSIVE = true;
+          PAPERLESS_CONSUMER_DELETE_DUPLICATES = true;
           PAPERLESS_CONSUMER_IGNORE_PATTERNS = [
             ".DS_Store"
             "Thumbs.db"
