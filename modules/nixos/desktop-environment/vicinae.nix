@@ -83,6 +83,7 @@
         requisite = [ "graphical-session.target" ];
 
         wantedBy = [ "graphical-session.target" ];
+        unitConfig.ConditionUser = "!gdm-greeter";
 
         serviceConfig = {
           Type = "simple";

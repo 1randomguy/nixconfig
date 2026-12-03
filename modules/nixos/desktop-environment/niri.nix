@@ -84,9 +84,9 @@
     systemd.user.services.swayidle = {
       description = "Idle manager for Wayland";
       after = [ "graphical-session.target" ];
-      partOf = [ "graphical-session.target" ];
+      partOf = [ "niri.service" ];
       requisite = [ "graphical-session.target" ];
-      wantedBy = [ "graphical-session.target" ];
+      wantedBy = [ "niri.service" ];
       serviceConfig = {
         Type = "simple";
         Environment = "PATH=${lib.makeBinPath [ pkgs.bash pkgs.systemd ]}";
@@ -102,8 +102,8 @@
     # Configure Wallpaper set in Waypaper as Hyperlock Background
     systemd.user.services.configure-waypaper = {
       description = "Initialize waypaper config with post_command";
-      wantedBy = [ "graphical-session.target" ];
-      partOf = [ "graphical-session.target" ];
+      wantedBy = [ "niri.service" ];
+      partOf = [ "niri.service" ];
       script = ''
         mkdir -p $HOME/.config/waypaper
         touch $HOME/.config/waypaper/config.ini
@@ -121,6 +121,8 @@
     # Walker
     services.elephant.enable = true;
     systemd.user.services.elephant = {
+      wantedBy = lib.mkForce [ "niri.service" ];
+      partOf = lib.mkForce [ "niri.service" ];
       path = [
         pkgs.bash
         "/run/current-system/sw"      # System-wide packages
