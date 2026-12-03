@@ -13,6 +13,7 @@
 
         self.nixosModules.common-desktop
         self.nixosModules.gnome
+        # self.nixosModules.kde
         self.nixosModules.niri
         self.nixosModules.ashell
         self.nixosModules.layernotes
@@ -36,6 +37,7 @@
       ];
 
       programs.niri.package = lib.mkForce self.packages.${pkgs.stdenv.hostPlatform.system}.niri-hdr;
+      services.displayManager.defaultSession = lib.mkForce "gnome";
 
       services.udev.extraRules = ''
         SUBSYSTEM=="usb", ATTRS{idVendor}=="04cb", MODE="0666"
@@ -91,18 +93,18 @@
         ]; # Enable ‘sudo’ for the user.
       };
 
-      swapDevices = [
-        # {
-        #   device = "/var/lib/swapfile";
-        #   size = 32 * 1024; # 32 GiB
-        #   options = [ "discard" ];
-        # }
-        {
-          device = "/var/lib/swapfile2";
-          size = 64 * 1024; # 64 GiB
-          options = [ "discard" ];
-        }
-      ];
+      # swapDevices = [
+      #   # {
+      #   #   device = "/var/lib/swapfile";
+      #   #   size = 32 * 1024; # 32 GiB
+      #   #   options = [ "discard" ];
+      #   # }
+      #   {
+      #     device = "/var/lib/swapfile2";
+      #     size = 64 * 1024; # 64 GiB
+      #     options = [ "discard" ];
+      #   }
+      # ];
 
       system.stateVersion = "24.05"; # Did you read the comment?
     };
