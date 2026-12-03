@@ -121,6 +121,11 @@
         historyLimit = 5000;
         shortcut = "b";
         terminal = "tmux-256color";
+        plugins = with pkgs.tmuxPlugins; [ resurrect continuum ];
+        extraConfigBeforePlugins = ''
+          set -g @resurrect-capture-pane-contents 'on'
+          set -g @continuum-save-interval '15'
+        '';
         extraConfig = ''
           set -as terminal-overrides ",xterm*:Tc"
 
