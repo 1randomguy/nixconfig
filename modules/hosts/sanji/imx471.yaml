@@ -1,4 +1,4 @@
-# imx471.yaml for libcamera Simple IPA
+# imx471.yaml for libcamera SoftISP IPA
 #
 # Colour matrices extracted from Intel's IMX471_AAJH5-D_LNL.aiqb
 # (config/linux/ipu7x/ in intel/ipu7-camera-hal), which is the calibration

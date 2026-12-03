@@ -7,13 +7,10 @@
         (
           final: prev: {
             libcamera-imx471 = prev.libcamera.overrideAttrs (old: {
-              patches = (old.patches or [ ]) ++ [
-                ./libcamera-imx471.patch
-                ./libcamera-swstats-sumshift.patch
-              ];
-
+              # libcamera 0.8 includes IMX471 support and the software ISP
+              # statistics normalization fix. Keep only the camera's tuning.
               postInstall = (old.postInstall or "") + ''
-                install -Dm644 ${./imx471.yaml} $out/share/libcamera/ipa/simple/imx471.yaml
+                install -Dm644 ${./imx471.yaml} $out/share/libcamera/ipa/softisp/imx471.yaml
               '';
             });
 
