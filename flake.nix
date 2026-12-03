@@ -28,7 +28,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.0.0";
+      url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hjem = {
@@ -37,6 +37,10 @@
     };
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=v0.7.0";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    mosaicwm = {
+      url = "github:CleoMenezesJr/MosaicWM";
+      flake = false;
+    };
     crowdsec-pr.url = "github:TornaxO7/nixpkgs/crowdsec";
     gd-tools.url = "github:1randomguy/gd-tools-flake";
     ashell.url = "github:MalpenZibo/ashell";
