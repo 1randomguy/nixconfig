@@ -76,17 +76,18 @@
 
       systemd.user.services.vicinae = {
         enable = true;
-        description = "Vicinae for Niri";
+        description = "Vicinae launcher";
 
         after = [ "graphical-session.target" ];
         partOf = [ "graphical-session.target" ];
         requisite = [ "graphical-session.target" ];
 
-        wantedBy = [ "niri.service" ];
+        wantedBy = [ "graphical-session.target" ];
 
         serviceConfig = {
           Type = "simple";
-          Environment = "PATH=${pkgs.lib.makeBinPath config.environment.systemPackages}:/run/current-system/sw/bin";
+          # Launched apps inherit this PATH; privileged NixOS wrappers must come first.
+          Environment = "PATH=/run/wrappers/bin:/run/current-system/sw/bin:${pkgs.lib.makeBinPath config.environment.systemPackages}";
           ExecStartPre = "${pkgs.systemd}/bin/systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP DISPLAY";
           ExecStart = "${pkgs.vicinae}/bin/vicinae server"; # --config ${./vicinae.json}
           Restart = "always";
