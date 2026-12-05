@@ -1,7 +1,49 @@
-{self, ...}:
+{inputs, ...}:
 {
-  flake.nixosModules.gnome = {pkgs, ...}:
+  flake.nixosModules.gnome = {pkgs, lib, ...}:
+  let
+    vicinaeGnome = pkgs.gnomeExtensions.vicinae.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        # MosaicWM excludes windows with Meta.Window's above property. Apply it
+        # after Vicinae's own launcher detection, which excludes resizable windows.
+        substituteInPlace core/launcher/window-tracker.js \
+          --replace-fail 'if (isTargetWindow(window, this.appClass)) {' \
+            'if (isTargetWindow(window, this.appClass)) { window.make_above();'
+      '';
+    });
+    mosaicwm = pkgs.stdenvNoCC.mkDerivation {
+      pname = "gnome-shell-extension-mosaicwm";
+      version = "unstable-${inputs.mosaicwm.shortRev}";
+      src = inputs.mosaicwm;
+      nativeBuildInputs = [ pkgs.glib ];
+      dontBuild = true;
+      postPatch = ''
+        substituteInPlace extension/logger.js \
+          --replace-fail 'const DEBUG = true;' 'const DEBUG = false;'
+      '';
+      installPhase = ''
+        runHook preInstall
+        extensionDir="$out/share/gnome-shell/extensions/${mosaicwm.extensionUuid}"
+        mkdir -p "$extensionDir"
+        cp -r extension/. "$extensionDir/"
+        glib-compile-schemas "$extensionDir/schemas"
+        runHook postInstall
+      '';
+      passthru.extensionUuid = "mosaicwm@cleomenezesjr.github.io";
+      meta = {
+        description = "Automatic mosaic window tiling for GNOME Shell";
+        homepage = "https://github.com/CleoMenezesJr/MosaicWM";
+        license = lib.licenses.gpl2Plus;
+        platforms = lib.platforms.linux;
+      };
+    };
+  in
   {
+    assertions = [ {
+      assertion = lib.elem (lib.versions.major pkgs.gnome-shell.version)
+        (builtins.fromJSON (builtins.readFile "${inputs.mosaicwm}/extension/metadata.json")).shell-version;
+      message = "The pinned MosaicWM extension must support the configured GNOME Shell version.";
+    } ];
     # This forces GTK3/GTK4 apps (including flatpaks) to respect the cursor
     programs.dconf.enable = true;
     programs.dconf.profiles.user.databases = [{
@@ -20,22 +62,57 @@
         # };
 
         "org/gnome/desktop/wm/keybindings" = {
+          switch-input-source = pkgs.lib.gvariant.mkEmptyArray pkgs.lib.gvariant.type.string;
           close = ["<Super>q"];
           toggle-fullscreen = ["F11"];
-          move-to-workspace-left = ["<Shift><Alt>h"];
-          move-to-workspace-right = ["<Shift><Alt>l"];
-          switch-to-workspace-left = ["<Alt>h"];
-          switch-to-workspace-right = ["<Alt>l"];
+          # move-to-workspace-left = ["<Shift><Super>comma"];
+          # move-to-workspace-right = ["<Shift><Super>period"];
+          switch-to-workspace-left = ["<Super>comma"];
+          switch-to-workspace-right = ["<Super>period"];
         };
 
         "org/gnome/shell/keybindings" = {
           show-screenshot-ui = ["<Shift><Super>s"];
         };
 
+        "org/gnome/settings-daemon/plugins/media-keys" = {
+          custom-keybindings = [
+            "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae/"
+            "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/ghostty/"
+            "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/firefox/"
+            "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/nautilus/"
+          ];
+        };
+
+        "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae" = {
+          name = "Vicinae";
+          command = "${pkgs.vicinae}/bin/vicinae toggle";
+          binding = "<Super>space";
+        };
+
+        "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/ghostty" = {
+          name = "Open Ghostty";
+          command = "${pkgs.ghostty}/bin/ghostty --working-directory=~/";
+          binding = "<Super>Return";
+        };
+
+        "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/firefox" = {
+          name = "Open Firefox";
+          command = "${pkgs.firefox}/bin/firefox";
+          binding = "<Super>b";
+        };
+
+        "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/nautilus" = {
+          name = "Open file explorer";
+          command = "${pkgs.nautilus}/bin/nautilus --new-window";
+          binding = "<Super>e";
+        };
+
         "org/gnome/mutter" = {
           edge-tiling = true;
           dynamic-workspaces = true;
-          #workspaces-only-on-primary = false;
+          # MosaicWM requires workspaces on every display.
+          workspaces-only-on-primary = false;
         };
 
         "org/gnome/desktop/interface" = {
@@ -46,6 +123,15 @@
 
 
         "org/gnome/shell" = {
+          disable-user-extensions = false;
+          enabled-extensions = [
+            mosaicwm.extensionUuid
+            pkgs.gnomeExtensions.sticky-notes.extensionUuid
+            pkgs.gnomeExtensions.coverflow-alt-tab.extensionUuid
+            pkgs.gnomeExtensions.appindicator.extensionUuid
+            pkgs.gnomeExtensions.kimpanel.extensionUuid
+            vicinaeGnome.extensionUuid
+          ];
           favorite-apps = [
               "firefox.desktop"
               "com.mitchellh.ghostty.desktop"
@@ -71,9 +157,19 @@
       gnome-maps
       gnome-contacts
     ];
+    environment.systemPackages = [
+      pkgs.gnome-extensions-app
+      pkgs.gnomeExtensions.gsconnect
+      pkgs.gnomeExtensions.sticky-notes
+      pkgs.gnomeExtensions.coverflow-alt-tab
+      pkgs.gnomeExtensions.appindicator
+      pkgs.gnomeExtensions.kimpanel
+      vicinaeGnome
+      mosaicwm
+    ];
     programs.kdeconnect = {
       enable = true;
-      package = pkgs.gnomeExtensions.gsconnect;
+      package = lib.mkDefault pkgs.gnomeExtensions.gsconnect;
     };
   };
 }
