@@ -151,7 +151,8 @@
           (try-rw-bind "/nix/var/nix/daemon-socket" "/nix/var/nix/daemon-socket")
           (try-rw-bind "/home/${hostUser}/Code" "/home/${hostUser}/Code")
           (try-rw-bind "/home/${hostUser}/.gemini" "/home/${hostUser}/.gemini")
-          (try-ro-bind "/home/${hostUser}/.config/opencode" "/home/${hostUser}/.config/opencode")
+          # OpenCode writes service.json and atomic temporary files alongside its config.
+          (try-rw-bind "/home/${hostUser}/.config/opencode" "/home/${hostUser}/.config/opencode")
           (try-ro-bind "/etc/gitconfig" "/etc/gitconfig")
           (try-ro-bind "/home/${hostUser}/.gitconfig" "/home/${hostUser}/.gitconfig")
           (set-env "TERM" "xterm-256color")
