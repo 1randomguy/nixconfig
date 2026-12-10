@@ -60,6 +60,14 @@
         # "org/gnome/desktop/screensaver" = {
         #   "picture-uri" = cfg.wallpaper;
         # };
+        "org/gnome/desktop/input-sources" = {
+          sources = [
+            (pkgs.lib.gvariant.mkTuple [
+              "xkb"
+              "us+altgr-intl"
+            ])
+          ];
+        };
 
         "org/gnome/desktop/wm/keybindings" = {
           switch-input-source = pkgs.lib.gvariant.mkEmptyArray pkgs.lib.gvariant.type.string;
