@@ -47,6 +47,7 @@
           email = "bblomberg123@gmail.com";
           dnsProvider = "porkbun";
           dnsResolver = "1.1.1.1:53";
+          keyType = "ec384";
           environmentFile = config.age.secrets.porkbun.path;
         };
       };
