@@ -13,6 +13,7 @@
         vscodium
         mattermost-desktop
         pkgs-unstable.codex
+        opencode
       ];
       users.groups.chipwhisperer = { };
       users.users."bene".extraGroups = [
