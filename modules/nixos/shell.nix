@@ -26,8 +26,6 @@
         pkgs.nix-prefetch-scripts
         pkgs.fzf
         pkgs.mosh
-        pkgs.gemini-cli
-        pkgs-unstable.antigravity-cli
         pkgs.rename
         pkgs.devenv
         pkgs.exiftool
