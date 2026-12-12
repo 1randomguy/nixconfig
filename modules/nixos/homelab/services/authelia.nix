@@ -119,6 +119,10 @@
                 ];
               }
               {
+                domain = [ "paperless.${hl.baseDomain}" ];
+                policy = "two_factor";
+              }
+              {
                 domain = [ "*.${hl.baseDomain}" ];
                 policy = "one_factor"; # other option: "two_factor"
               }
@@ -216,7 +220,7 @@
               {
                 client_name = "paperless";
                 client_id = "DthKlAameH6DvyzCDscRgJRewrGjBfpL9YP5iyrhblj1GbCkjZGfSIJJ99xVPfPc";
-                authorization_policy = "one_factor";
+                authorization_policy = "two_factor";
                 client_secret = "$pbkdf2-sha512$310000$Zf1yrW2wYVFzbYtEFcfPhA$fn7ZQ3IOiULu.NJ6CqUTaguMyQy6mKiE0N/VCWq8RaxWCCdEwjVnarIH2xiQcFWWqPx1k3xGhR5CdCm0d0IjXw";
                 redirect_uris = [
                   "https://paperless.${hl.baseDomain}/accounts/oidc/authelia/login/callback/"
