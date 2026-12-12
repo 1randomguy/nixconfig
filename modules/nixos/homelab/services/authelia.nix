@@ -63,6 +63,10 @@
           authentication_backend = {
             file = {
               path = "/var/lib/authelia-main/users_database.yml";
+              watch = true;
+              search = {
+                email = true;
+              };
             };
           };
 
