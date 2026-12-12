@@ -148,7 +148,6 @@
               {
                 domain = "${hl.baseDomain}";
                 authelia_url = "https://auth.${hl.baseDomain}";
-                default_redirection_url = "https://${hl.baseDomain}";
               }
             ];
             redis.host = "/run/redis-authelia-main/redis.sock";
