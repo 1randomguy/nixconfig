@@ -42,6 +42,13 @@
         owner = "authelia-main";
         group = "authelia-main";
       };
+      sops.secrets.authelia_smtp_password = {
+        sopsFile = ../../../../secrets/chopper/authelia.json;
+        format = "json";
+        key = "smtp_password";
+        owner = "authelia-main";
+        group = "authelia-main";
+      };
       homelab.services.restic.backupDirs = [ "/var/lib/authelia-main" ];
 
       users.groups.authelia-main = {
@@ -60,6 +67,9 @@
           sessionSecretFile = config.sops.secrets.authelia_session_secret.path;
           oidcIssuerPrivateKeyFile = config.sops.secrets.authelia_jwks.path;
           oidcHmacSecretFile = config.sops.secrets.authelia_hmac_secret.path;
+        };
+        environmentVariables = {
+          AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE = config.sops.secrets.authelia_smtp_password.path;
         };
         settings = {
           server = {
@@ -158,8 +168,10 @@
 
           notifier = {
             disable_startup_check = false;
-            filesystem = {
-              filename = "/var/lib/authelia-main/notification.txt";
+            smtp = {
+              address = "submission://smtp.gmail.com:587";
+              username = "bblomberg123@gmail.com";
+              sender = "Authelia <bblomberg123@gmail.com>";
             };
           };
 
@@ -253,6 +265,7 @@
                 userinfo_signed_response_alg = "none";
                 response_types = [ "code" ];
                 grant_types = [ "authorization_code" ];
+                consent_mode = "implicit";
               }
             ];
           };
