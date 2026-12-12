@@ -8,9 +8,12 @@
     {
       environment.systemPackages = [ pkgs.cifs-utils ];
 
+      # Stored as native dotenv (whole file), NOT ini: sops' ini emitter
+      # writes "key = value" with spaces, which mount.cifs' credentials
+      # parser does not accept. Dotenv emits exact "key=value" lines.
       sops.secrets.smb-secrets = {
-        sopsFile = ../../../secrets/sanji/smb_secrets.ini;
-        format = "ini";
+        sopsFile = ../../../secrets/sanji/smb_secrets.env;
+        format = "dotenv";
         key = "";
       };
 
