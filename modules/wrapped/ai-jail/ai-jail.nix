@@ -150,6 +150,7 @@
           (try-rw-bind "/home/${hostUser}/.local/share/opencode/worktree" "/home/${hostUser}/.local/share/opencode/worktree")
           (try-rw-bind "/nix/var/nix/daemon-socket" "/nix/var/nix/daemon-socket")
           (try-rw-bind "/home/${hostUser}/Code" "/home/${hostUser}/Code")
+          (try-rw-bind "/home/${hostUser}/nixconfig" "/home/${hostUser}/nixconfig")
           (try-rw-bind "/home/${hostUser}/.gemini" "/home/${hostUser}/.gemini")
           # OpenCode writes service.json and atomic temporary files alongside its config.
           (try-rw-bind "/home/${hostUser}/.config/opencode" "/home/${hostUser}/.config/opencode")
