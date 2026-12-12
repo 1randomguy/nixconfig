@@ -75,6 +75,19 @@
             issuer = "Shimagumo";
           };
 
+          webauthn = {
+            disable = false;
+            display_name = "Shimagumo";
+            enable_passkey_login = true;
+          };
+
+          default_2fa_method = "webauthn";
+
+          # Expose WebAuthn/TOTP in the user settings even though all access
+          # control rules are bypass/one_factor. Users who already have a
+          # second factor can elevate with it instead of an email code.
+          identity_validation.elevated_session.skip_second_factor = true;
+
           access_control = {
             default_policy = "deny";
             rules = [
