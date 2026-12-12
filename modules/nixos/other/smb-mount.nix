@@ -8,8 +8,10 @@
     {
       environment.systemPackages = [ pkgs.cifs-utils ];
 
-      age.secrets.smb-secrets = {
-        file = ../../../secrets/smb_secrets.age;
+      sops.secrets.smb-secrets = {
+        sopsFile = ../../../secrets/sanji/smb_secrets.ini;
+        format = "ini";
+        key = "";
       };
 
       fileSystems."/mnt/share" = {
@@ -26,7 +28,7 @@
           "nofail"
 
           # Permissions and credentials
-          "credentials=${config.age.secrets.smb-secrets.path}"
+          "credentials=${config.sops.secrets.smb-secrets.path}"
           "uid=1000"
           "gid=100"
           "file_mode=0770"

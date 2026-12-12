@@ -6,28 +6,39 @@
       hl = config.homelab;
     in
     {
-      age.secrets.authelia_jwt_secret = {
-        file = ../../../../secrets/authelia_jwt_secret.age;
+      # The four scalar Authelia secrets live in one bundled sops file
+      # (secrets/chopper/authelia.json), extracted per-key by sops-nix.
+      sops.secrets.authelia_jwt_secret = {
+        sopsFile = ../../../../secrets/chopper/authelia.json;
+        format = "json";
+        key = "jwt_secret";
         owner = "authelia-main";
         group = "authelia-main";
       };
-      age.secrets.authelia_storage_encryption = {
-        file = ../../../../secrets/authelia_storage_encryption.age;
+      sops.secrets.authelia_storage_encryption = {
+        sopsFile = ../../../../secrets/chopper/authelia.json;
+        format = "json";
+        key = "storage_encryption";
         owner = "authelia-main";
         group = "authelia-main";
       };
-      age.secrets.authelia_session_secret = {
-        file = ../../../../secrets/authelia_session_secret.age;
+      sops.secrets.authelia_session_secret = {
+        sopsFile = ../../../../secrets/chopper/authelia.json;
+        format = "json";
+        key = "session_secret";
         owner = "authelia-main";
         group = "authelia-main";
       };
-      age.secrets.authelia_jwks = {
-        file = ../../../../secrets/authelia_jwks.age;
+      sops.secrets.authelia_hmac_secret = {
+        sopsFile = ../../../../secrets/chopper/authelia.json;
+        format = "json";
+        key = "hmac_secret";
         owner = "authelia-main";
         group = "authelia-main";
       };
-      age.secrets.authelia_hmac_secret = {
-        file = ../../../../secrets/authelia_hmac_secret.age;
+      sops.secrets.authelia_jwks = {
+        sopsFile = ../../../../secrets/chopper/authelia_jwks.pem;
+        format = "binary";
         owner = "authelia-main";
         group = "authelia-main";
       };
@@ -44,11 +55,11 @@
       services.authelia.instances.main = {
         enable = true;
         secrets = {
-          jwtSecretFile = config.age.secrets.authelia_jwt_secret.path;
-          storageEncryptionKeyFile = config.age.secrets.authelia_storage_encryption.path;
-          sessionSecretFile = config.age.secrets.authelia_session_secret.path;
-          oidcIssuerPrivateKeyFile = config.age.secrets.authelia_jwks.path;
-          oidcHmacSecretFile = config.age.secrets.authelia_hmac_secret.path;
+          jwtSecretFile = config.sops.secrets.authelia_jwt_secret.path;
+          storageEncryptionKeyFile = config.sops.secrets.authelia_storage_encryption.path;
+          sessionSecretFile = config.sops.secrets.authelia_session_secret.path;
+          oidcIssuerPrivateKeyFile = config.sops.secrets.authelia_jwks.path;
+          oidcHmacSecretFile = config.sops.secrets.authelia_hmac_secret.path;
         };
         settings = {
           server = {

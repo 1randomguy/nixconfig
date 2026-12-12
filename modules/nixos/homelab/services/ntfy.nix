@@ -9,7 +9,7 @@
     let
       cfg = config.homelab.notify;
       hostName = config.networking.hostName;
-      ntfyUrlFile = config.age.secrets.ntfy_url.path;
+      ntfyUrlFile = config.sops.secrets.ntfy_url.path;
 
       # Shared mailer shim. Used by smartd (invoked as `-i <addr>`, SMARTD_* in
       # env) and ZED (invoked as `-s <subject> <addr>`). Body arrives on stdin.
@@ -157,7 +157,11 @@
     {
       config = lib.mkMerge [
         {
-          age.secrets.ntfy_url.file = ../../../../secrets/ntfy_url.age;
+          sops.secrets.ntfy_url = {
+            sopsFile = ../../../../secrets/chopper/ntfy_url.json;
+            format = "json";
+            key = "value";
+          };
 
           systemd.services."ntfy-notify@" = {
             description = "Send ntfy notification for failed unit %i";

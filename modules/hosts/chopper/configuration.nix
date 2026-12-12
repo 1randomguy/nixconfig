@@ -16,7 +16,6 @@
         self.diskoConfigurations.chopper
 
         self.nixosModules.syncthing
-
         # homelab services
         self.nixosModules.homelab
         self.nixosModules.ntfy
@@ -39,6 +38,9 @@
         # TODO: relogin/setup
         # self.nixosModules.crowdsec
       ];
+
+      # PQ age host key for sops-nix boot-time decryption (see common for policy)
+      sops.age.keyFile = "/var/lib/sops-nix/age.key";
 
       homelab.baseDomain = "shimagumo.party";
       homelab.services.restic = {
@@ -74,16 +76,12 @@
           sanji = {
             id = "AXDGEOG-AB6ZMDK-OUL7GYN-O4KRBSK-I5GRXXC-IWJUAIY-HF3E3HN-D2GTDQB";
           };
-          work-laptop = {
-            id = "VB73SFE-IOZTRMA-DE6OQGD-W3COLUY-T3BZRHV-7HJ62WN-HMOMJYO-JJJKZAJ";
-          };
         };
         folders = {
           "Music" = {
             path = "/public/Music";
             devices = [
               "sanji"
-              "work-laptop"
             ];
           };
         };
@@ -182,7 +180,6 @@
       # List packages installed in system profile. To search, run:
       # $ nix search wget
       environment.systemPackages = with pkgs; [
-        inputs.agenix.packages."${stdenv.hostPlatform.system}".default
         powertop
         htop
         smartmontools

@@ -12,7 +12,11 @@
         lib.mkMerge [
           {
             environment.systemPackages = [ pkgs.restic ];
-            age.secrets.restic.file = ../../../../secrets/restic.age;
+            sops.secrets.restic = {
+              sopsFile = ../../../../secrets/chopper/restic.json;
+              format = "json";
+              key = "value";
+            };
             users.groups.share = {
               gid = 500;
             };
@@ -46,7 +50,7 @@
                 };
                 repository = cfg.local.targetDir;
                 initialize = true;
-                passwordFile = config.age.secrets.restic.path;
+                passwordFile = config.sops.secrets.restic.path;
                 pruneOpts = [
                   "--keep-daily 7"
                   "--keep-weekly 5"
@@ -58,7 +62,11 @@
             };
           })
           (lib.mkIf cfg.backblazeb2.enable {
-            age.secrets.backblazeb2.file = ../../../../secrets/backblazeb2.age;
+            sops.secrets.backblazeb2 = {
+              sopsFile = ../../../../secrets/chopper/backblazeb2.env;
+              format = "dotenv";
+              key = "";
+            };
 
             services.restic.backups = {
               appdata-s3 = {
@@ -67,10 +75,10 @@
                   OnCalendar = "*-*-* 03:00:00"; # 1 hour after the postgresql backup
                   Persistent = true;
                 };
-                environmentFile = config.age.secrets.backblazeb2.path;
+                environmentFile = config.sops.secrets.backblazeb2.path;
                 repository = "s3:s3.eu-central-003.backblazeb2.com/3YLELy";
                 initialize = true;
-                passwordFile = config.age.secrets.restic.path;
+                passwordFile = config.sops.secrets.restic.path;
                 pruneOpts = [
                   "--keep-daily 1"
                   "--keep-weekly 3"

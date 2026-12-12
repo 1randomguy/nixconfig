@@ -5,7 +5,7 @@
     modules = [
       sharedNixpkgsConfig
       self.nixosModules.sanjiConfiguration
-      inputs.agenix.nixosModules.default
+      inputs.sops-nix.nixosModules.sops
       inputs.lanzaboote.nixosModules.lanzaboote
       inputs.hjem.nixosModules.default
     ];

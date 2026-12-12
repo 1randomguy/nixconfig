@@ -73,10 +73,12 @@
 
       environment.systemPackages = with pkgs; [
         sbctl
-        inputs.agenix.packages."${stdenv.hostPlatform.system}".default
       ];
 
       networking.hostName = "sanji"; # Define your hostname.
+
+      # PQ age host key for sops-nix boot-time decryption (see common for policy)
+      sops.age.keyFile = "/var/lib/sops-nix/age.key";
 
       # Enable touchpad support (enabled default in most desktopManager).
       services.libinput.enable = true;

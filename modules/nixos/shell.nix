@@ -35,6 +35,8 @@
         pkgs.gh
         pkgs.lazygit
         pkgs.cifs-utils
+        pkgs.sops
+        pkgs.age
       ];
       programs.yazi = {
         enable = true;

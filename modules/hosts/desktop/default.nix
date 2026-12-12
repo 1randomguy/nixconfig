@@ -5,7 +5,7 @@
     modules = [
       sharedNixpkgsConfig
       self.nixosModules.desktopConfiguration
-      inputs.agenix.nixosModules.default
+      inputs.sops-nix.nixosModules.sops
       inputs.hjem.nixosModules.default
     ];
   };

@@ -24,7 +24,14 @@
         "/var/lib/tailscale"
       ] ++ lib.optionals config.services.openssh.enable (
         lib.concatMap (key: [ key.path "${key.path}.pub" ]) config.services.openssh.hostKeys
-      );
+      ) ++ lib.optionals (config.sops.age.keyFile != null) [
+        # Convenience copy of the sops host key (see common.nix). The repo
+        # already contains the service data it protects, and the restic
+        # password is backed up independently, so this adds no real exposure
+        # and removes a manual restore step. The admin key remains the
+        # ultimate recovery path.
+        config.sops.age.keyFile
+      ];
 
       system.autoUpgrade = {
         enable = true;
@@ -37,8 +44,10 @@
         allowReboot = true;
       };
 
-      age.secrets.porkbun = {
-        file = ../../../secrets/porkbun.age;
+      sops.secrets.porkbun = {
+        sopsFile = ../../../secrets/chopper/porkbun.env;
+        format = "dotenv";
+        key = "";
       };
 
       security.acme = {
@@ -48,7 +57,7 @@
           dnsProvider = "porkbun";
           dnsResolver = "1.1.1.1:53";
           keyType = "ec384";
-          environmentFile = config.age.secrets.porkbun.path;
+          environmentFile = config.sops.secrets.porkbun.path;
         };
       };
     };

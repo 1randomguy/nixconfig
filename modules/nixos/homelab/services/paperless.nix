@@ -7,12 +7,16 @@
       inboxGroup = "paperless-inbox";
     in
     {
-      age.secrets = {
+      sops.secrets = {
         paperless_admin_password = {
-          file = ../../../../secrets/paperless_admin_password.age;
+          sopsFile = ../../../../secrets/chopper/paperless_admin_password.json;
+          format = "json";
+          key = "value";
         };
         paperless_oidc_env = {
-          file = ../../../../secrets/paperless_oidc_env.age;
+          sopsFile = ../../../../secrets/chopper/paperless_oidc_env.env;
+          format = "dotenv";
+          key = "";
         };
       };
 
@@ -27,8 +31,8 @@
         enable = true;
         dataDir = "/var/lib/paperless";
         consumptionDir = consumeDir;
-        passwordFile = config.age.secrets.paperless_admin_password.path;
-        environmentFile = config.age.secrets.paperless_oidc_env.path;
+        passwordFile = config.sops.secrets.paperless_admin_password.path;
+        environmentFile = config.sops.secrets.paperless_oidc_env.path;
         database.createLocally = true;
         configureNginx = true;
         domain = "paperless.${hl.baseDomain}";

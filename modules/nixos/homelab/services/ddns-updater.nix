@@ -14,11 +14,13 @@
 
       systemd.services.ddns-updater.serviceConfig.LoadCredential = [
         # Format is "credential_name:absolute_path_to_source_file"
-        "config.json:${config.age.secrets.ddns-updater.path}"
+        "config.json:${config.sops.secrets.ddns-updater.path}"
       ];
 
-      age.secrets.ddns-updater = {
-        file = ../../../../secrets/ddns-updater.age;
+      sops.secrets.ddns-updater = {
+        sopsFile = ../../../../secrets/chopper/ddns-updater.json;
+        format = "json";
+        key = ""; # emit the whole decrypted JSON document as the config file
       };
     };
 }

@@ -22,8 +22,8 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    agenix = {
-      url = "github:ryantm/agenix";
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lanzaboote = {
@@ -91,7 +91,6 @@
   #     wrappers,
   #     home-manager,
   #     disko,
-  #     agenix,
   #     lanzaboote,
   #     ...
   #   }:
@@ -150,7 +149,6 @@
   #           nixpkgs.pkgs = pkgs;
   #         }
   #         ./hosts/inspiron13/configuration.nix
-  #         agenix.nixosModules.default
   #         home-manager.nixosModules.home-manager
   #         {
   #           home-manager.extraSpecialArgs = { inherit inputs; };

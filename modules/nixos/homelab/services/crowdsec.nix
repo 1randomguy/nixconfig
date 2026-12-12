@@ -87,14 +87,16 @@
           "/var/lib/crowdsec/data/online_api_credentials.yaml";
 
         settings.console = {
-          enrollKeyFile = config.age.secrets.crowdsec_token.path;
+          enrollKeyFile = config.sops.secrets.crowdsec_token.path;
         };
       };
 
       services.crowdsec-firewall-bouncer.enable = true;
 
-      age.secrets.crowdsec_token = {
-        file = ../../../../secrets/crowdsec_token.age;
+      sops.secrets.crowdsec_token = {
+        sopsFile = ../../../../secrets/chopper/crowdsec_token.json;
+        format = "json";
+        key = "value";
       };
     };
 }

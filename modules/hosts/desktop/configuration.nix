@@ -91,10 +91,6 @@
 
       networking.hostName = "desktop"; # Define your hostname.
 
-      environment.systemPackages = with pkgs; [
-        inputs.agenix.packages."${stdenv.hostPlatform.system}".default
-      ];
-
       # Define a user account. Don't forget to set a password with ‘passwd’.
       users.users.bene = {
         description = "Benedikt von Blomberg";

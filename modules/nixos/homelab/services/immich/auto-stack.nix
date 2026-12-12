@@ -28,12 +28,14 @@
           serviceConfig = {
             Type = "oneshot";
             User = "immich";
-            ExecStart = "${pkgs.docker}/bin/docker run --rm --network=host --env-file=${config.age.secrets.auto-stacker-env.path} mattdavis90/immich-stacker";
+            ExecStart = "${pkgs.docker}/bin/docker run --rm --network=host --env-file=${config.sops.secrets.auto-stacker-env.path} mattdavis90/immich-stacker";
           };
         };
 
-        age.secrets."auto-stacker-env" = {
-          file = ../../../../../secrets/auto_stacker_env.age;
+        sops.secrets."auto-stacker-env" = {
+          sopsFile = ../../../../../secrets/chopper/auto_stacker_env.env;
+          format = "dotenv";
+          key = "";
           owner = "immich";
         };
       };

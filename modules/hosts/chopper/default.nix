@@ -5,7 +5,7 @@
     modules = [
       sharedNixpkgsConfig
       self.nixosModules.chopperConfiguration
-      inputs.agenix.nixosModules.default
+      inputs.sops-nix.nixosModules.sops
     ];
   };
 }

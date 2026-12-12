@@ -37,6 +37,15 @@
       settings.KbdInteractiveAuthentication = false;
     };
 
+    # sops-nix shared policy: post-quantum age keys only, never SSH-derived
+    # (Ed25519/RSA) or GPG fallback recipients — a secret is only as
+    # post-quantum as its weakest recipient. The per-host decrypt identity
+    # (sops.age.keyFile) is set in the host configs that actually decrypt
+    # secrets at boot (chopper, sanji); desktop edits via the sops/age CLI
+    # packages in shell.nix using ~/.config/sops/age/keys.txt.
+    sops.age.sshKeyPaths = [ ];
+    sops.gnupg.sshKeyPaths = [ ];
+
     boot.zswap = {
       enable = true;
     };
