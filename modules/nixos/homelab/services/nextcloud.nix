@@ -30,7 +30,7 @@
       # Set up Nextcloud.
       services.nextcloud = {
         enable = true;
-        package = pkgs.nextcloud34;
+        package = pkgs.nextcloud35;
         https = true;
 
         hostName = "nextcloud.${hl.baseDomain}";
@@ -65,7 +65,7 @@
           allow_user_to_change_display_name = false;
           lost_password_link = "disabled";
           allow_local_remote_servers = true;
-          ## for config of user_oidc look at nextcloud_secrets.age
+          ## for config of user_oidc, see the Authelia OIDC client definition
         };
 
         caching = {
@@ -92,8 +92,8 @@
           #  license = "agpl3Plus";
           #};
           user_oidc = pkgs.fetchNextcloudApp {
-            url = "https://github.com/nextcloud-releases/user_oidc/releases/download/v8.11.0/user_oidc-v8.11.0.tar.gz";
-            sha256 = "sha256-iHkgUEwvDg0FWr1mIl7ntm11b1D+Wjc5d51rLOEIYz8=";
+            url = "https://github.com/nextcloud-releases/user_oidc/releases/download/v8.13.0/user_oidc-v8.13.0.tar.gz";
+            sha256 = "sha256-bxP6BHcUSmgS2GSGJsZM7pGAfR0LYMpBQkVDCGueJ3U=";
             description = "Allows flexible configuration of an OIDC server as Nextcloud login user backend.";
             license = "agpl3Plus";
           };
