@@ -89,7 +89,30 @@
       networking.hostName = "chopper"; # Define your hostname.
       networking.hostId = "8425e349"; # for zfs
 
-      services.tailscale.extraUpFlags = "--advertise-routes=192.168.178.2/32";
+      services.tailscale = {
+        # Exit node + subnet router.
+        useRoutingFeatures = "server";
+        openFirewall = true;
+        extraSetFlags = [
+          "--advertise-routes=192.168.178.2/32"
+          "--advertise-exit-node"
+        ];
+      };
+
+      # Tailscale's recommended offloads for Linux subnet routers / exit nodes.
+      systemd.services.tailscale-ethtool = {
+        description = "Enable UDP GRO forwarding for Tailscale exit node";
+        after = [ "network-online.target" ];
+        wants = [ "network-online.target" ];
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        script = ''
+          ${pkgs.ethtool}/bin/ethtool -K enp1s0 rx-udp-gro-forwarding on rx-gro-list off || true
+        '';
+      };
 
       fileSystems."/external" = {
         device = "/dev/disk/by-uuid/a6b4a1b9-1a9b-47d4-b07a-e9fd9d25fe0a";
