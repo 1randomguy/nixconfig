@@ -4,8 +4,9 @@
   let
     vicinaeGnome = pkgs.gnomeExtensions.vicinae.overrideAttrs (old: {
       postPatch = (old.postPatch or "") + ''
-        # MosaicWM excludes windows with Meta.Window's above property. Apply it
-        # after Vicinae's own launcher detection, which excludes resizable windows.
+        # Keep the launcher above fullscreen windows. MosaicWM also ignores
+        # "above" windows, but this only runs once the launcher has been shown,
+        # after MosaicWM may already have evaluated it.
         substituteInPlace core/launcher/window-tracker.js \
           --replace-fail 'if (isTargetWindow(window, this.appClass)) {' \
             'if (isTargetWindow(window, this.appClass)) { window.make_above();'
@@ -20,6 +21,17 @@
       postPatch = ''
         substituteInPlace extension/logger.js \
           --replace-fail 'const DEBUG = true;' 'const DEBUG = false;'
+
+        # The Vicinae launcher is an ordinary window. Without this, MosaicWM
+        # treats it as a tile and, when a fullscreen window is already open,
+        # moves it (and the focus) to the next workspace through its sacred
+        # window isolation path. Match case-insensitively because the Wayland
+        # app_id and X11 WM_CLASS are not guaranteed to agree on casing.
+        substituteInPlace extension/windowing.js \
+          --replace-fail "    'Gnome-screenshot'," \
+            "    'Gnome-screenshot', 'vicinae'," \
+          --replace-fail 'if (wmClass && BLACKLISTED_WM_CLASSES.includes(wmClass)) {' \
+            'if (wmClass && BLACKLISTED_WM_CLASSES.some(c => c.toLowerCase() === wmClass.toLowerCase())) {'
       '';
       installPhase = ''
         runHook preInstall
